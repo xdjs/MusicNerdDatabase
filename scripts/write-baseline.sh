@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: write-baseline.sh <roles.sql> <schema.sql>
-# Prints the baseline migration: a guarded role step, then the schema dump.
+# Prints the baseline migration: a guarded role step, then the schema dump without links to
+# other databases (scripts/strip-connections.sh).
 # The role step creates any missing role WITHOUT login and without a password, so grants in the
 # schema work on an empty preview branch. On production every role already exists: it does nothing.
 set -euo pipefail
@@ -25,4 +26,4 @@ done <<< "$roles"
 echo 'end'
 echo '$$;'
 echo
-cat "$schema_file"
+bash "$(dirname "$0")/strip-connections.sh" "$schema_file"

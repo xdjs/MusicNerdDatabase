@@ -1,6 +1,7 @@
 # One-time: pull the live schema as the baseline migration and push it to a branch for review.
 # Run by hand (Actions → Baseline → Run workflow). Read-only against production: it dumps the
-# schema and role names; it does not record anything in the migration history.
+# schema and role names; it does not record anything in the migration history. Links to other
+# databases are stripped, and the push is refused if the file still holds a credential or host.
 # Needs repository secrets SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF (production); delete both
 # with this workflow once the baseline lands.
 name: Baseline
@@ -20,7 +21,7 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Dump schema and role names
         env:
@@ -40,6 +41,10 @@ jobs:
           echo "BASELINE=$out" >> "$GITHUB_ENV"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           wc -l "$out"
+
+      # Nothing is pushed unless this passes: the repository is public.
+      - name: Check for credentials
+        run: bash scripts/check-no-secrets.sh "$BASELINE"
 
       - name: Push to a branch for review
         run: |

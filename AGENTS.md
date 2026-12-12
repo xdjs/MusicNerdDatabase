@@ -25,7 +25,7 @@ Production's history (`supabase_migrations.schema_migrations`) starts from one *
 | --- | --- |
 | `supabase/migrations/` | Migrations, run in filename order |
 | `supabase/config.jsonc` | Supabase CLI and preview-branch configuration |
-| `.github/workflows/baseline.yml`, `scripts/write-baseline.sh` | One-time: pull the live schema as the baseline migration. Removed after the baseline lands |
+| `.github/workflows/baseline.yml`, `scripts/*.sh` | One-time: pull the live schema as the baseline migration, strip links to other databases, refuse to push a credential. Removed after the baseline lands |
 
 ## Working locally (optional)
 
