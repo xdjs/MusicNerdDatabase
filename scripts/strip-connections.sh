@@ -6,7 +6,7 @@
 set -euo pipefail
 schema_file="$1"
 
-foreign_tables="$(grep -oE '^CREATE FOREIGN TABLE [^ ]+' "$schema_file" | awk '{print $4}' | sort -u | paste -sd'|' -)"
+foreign_tables="$(grep -oE '^CREATE FOREIGN TABLE [^ ]+' "$schema_file" | awk '{print $4}' | sort -u | paste -sd'|' -)" || true
 
 awk -v ft="$foreign_tables" '
   function starts_dropped(line) {
