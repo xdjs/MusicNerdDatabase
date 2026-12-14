@@ -1,6 +1,6 @@
 -- API keys (xdjs/MusicNerdWeb#1761): long-lived keys for partner servers; additive. A key acts as
 -- the user who made it. Only the key's HMAC-SHA256 under API_KEY_SECRET is stored (key_hash);
--- revoking sets revoked_at; last_used is when a request last used the key.
+-- revoking sets revoked_at.
 -- Written and read by MusicNerdAPI. Moved from MusicNerdWeb#1748 (drizzle 0072).
 -- Idempotent: staging already has this table, applied by hand while #1748 was tested.
 set local lock_timeout = '5s';
@@ -12,12 +12,8 @@ create table if not exists public.api_keys (
   key_hash text not null,
   created_at timestamp with time zone default now() not null,
   revoked_at timestamp with time zone,
-  last_used timestamp with time zone,
   constraint api_keys_key_hash unique (key_hash)
 );
-
--- Staging's table predates last_used.
-alter table public.api_keys add column if not exists last_used timestamp with time zone;
 
 alter table public.api_keys enable row level security;
 
